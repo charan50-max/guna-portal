@@ -1,4 +1,4 @@
-const base = import.meta.env.VITE_API_BASE ?? 'http://127.0.0.1:8000'
+const base = import.meta.env.VITE_API_BASE ?? 'https://guna-backend.onrender.com'
 
 async function req<T>(
   path: string,
