@@ -142,6 +142,104 @@ code {
   border: 1px solid var(--border);
 }
 
+/* ── Global Buttons (available on initial load across Home & all Portals) ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: fit-content;
+  min-width: 155px;
+  max-width: 100%;
+  justify-self: center;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0.55rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid #101a30;
+  background: #101a30;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  white-space: nowrap;
+}
+
+.guna-toolbar .btn,
+.guna-page-actions .btn,
+.guna-modal-foot .btn,
+.home-hero-actions .btn,
+.guna-pagination-controls .btn {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.btn:hover:not(:disabled) {
+  background: #1b2b4d;
+  border-color: #1b2b4d;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+html[data-theme='dark'] .btn {
+  background: #f1f5f9;
+  border-color: #f1f5f9;
+  color: #101a30;
+}
+
+html[data-theme='dark'] .btn:hover:not(:disabled) {
+  background: #e2e8f0;
+  border-color: #e2e8f0;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+}
+
+html[data-theme='dark'] .btn-secondary {
+  background: var(--surface-subtle);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+html[data-theme='dark'] .btn-secondary:hover:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+.btn-success {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.btn-success:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+html[data-theme='dark'] .btn-success {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.btn-sm {
+  min-width: auto;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.78rem;
+}
+
 /* ── Shared Design System Primitives (Center-Aligned) ── */
 .guna-page-header {
   display: flex;
