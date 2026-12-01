@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { ThemeToggle } from './ThemeToggle'
 import './Layout.css'
 
 const nav = [
@@ -45,44 +46,18 @@ export function Layout() {
         Skip to main content
       </a>
 
-      <header className="site-header">
-        <div className="utility-strip">
-          <div className="shell utility-inner">
-            <span className="utility-govt">
-              भारत सरकार <span className="dot">·</span> Government of India
-            </span>
-            <span className="utility-links" aria-hidden="true">
-              हिंदी · Accessibility · Contact
-            </span>
-          </div>
-        </div>
-        <div className="tricolor-band" aria-hidden="true" />
-        <div className="shell header-main">
-          <div className="brand-row">
-            <div className="site-emblem">
-              <img
-                src="/emblem-of-india-seeklogo.png"
-                width={48}
-                height={48}
-                alt="National Emblem of India"
-                decoding="async"
-                fetchPriority="high"
-              />
-            </div>
-            <div className="brand-text">
-              <p className="ministry-line">
-                Ministry of Housing and Urban Affairs
-                <span className="ministry-hi"> · आवासन और शहरी कार्य मंत्रालय</span>
-              </p>
-              <h1 className="portal-title">GUNA Tender Evaluation</h1>
-              <p className="portal-tagline">Graded Unified Norms for Accreditation</p>
-            </div>
-          </div>
-        </div>
-      </header>
-
       <div className="nav-sticky">
         <nav className="shell primary-nav" aria-label="Primary">
+          <Link to="/" className="nav-brand">
+            <img
+              src="/emblem-of-india-seeklogo.png"
+              width={32}
+              height={32}
+              alt="National Emblem of India"
+              className="nav-brand-emblem"
+            />
+            <span className="nav-brand-name">GUNA Portal</span>
+          </Link>
           <div className="nav-desktop">
             {nav.map((item) => (
               <NavLink
@@ -97,6 +72,12 @@ export function Layout() {
                 <span className="nav-pill-label">{item.label}</span>
               </NavLink>
             ))}
+          </div>
+          <div className="nav-right-actions">
+            <div className="nav-ministry-tag">
+              Ministry of Housing &amp; Urban Affairs
+            </div>
+            <ThemeToggle />
           </div>
           <button
             type="button"

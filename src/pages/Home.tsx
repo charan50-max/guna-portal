@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { api, type StatsSummary } from '../api/client'
+import { ThemeToggle } from '../components/ThemeToggle'
 import './Home.css'
 
 const navItems = [
@@ -71,10 +72,7 @@ export function Home() {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setStatsVisible(true)
-          observer.disconnect()
-        }
+        setStatsVisible(entry.isIntersecting)
       },
       { threshold: 0.25 }
     )
@@ -116,8 +114,11 @@ export function Home() {
             ))}
           </nav>
 
-          <div className="landing-ministry-tag">
-            Ministry of Housing &amp; Urban Affairs
+          <div className="landing-right-actions">
+            <div className="landing-ministry-tag">
+              Ministry of Housing &amp; Urban Affairs
+            </div>
+            <ThemeToggle />
           </div>
         </header>
 
