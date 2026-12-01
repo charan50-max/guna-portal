@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { api, type StatsSummary } from '../api/client'
 import './Home.css'
@@ -10,10 +10,22 @@ const navItems = [
   { to: '/official', label: 'Official' },
 ] as const
 
-function AnimatedNumber({ target, duration = 1400 }: { target: number; duration?: number }) {
+function AnimatedNumber({
+  target,
+  active,
+  duration = 1400,
+}: {
+  target: number
+  active: boolean
+  duration?: number
+}) {
   const [value, setValue] = useState(0)
 
   useEffect(() => {
+    if (!active) {
+      setValue(0)
+      return
+    }
     if (target <= 0) {
       setValue(0)
       return
@@ -35,7 +47,7 @@ function AnimatedNumber({ target, duration = 1400 }: { target: number; duration?
 
     rafId = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafId)
-  }, [target, duration])
+  }, [target, active, duration])
 
   return <>{value.toLocaleString()}</>
 }
@@ -43,12 +55,32 @@ function AnimatedNumber({ target, duration = 1400 }: { target: number; duration?
 export function Home() {
   const [stats, setStats] = useState<StatsSummary | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  const [statsVisible, setStatsVisible] = useState(false)
+  const statsRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     api
       .stats()
       .then(setStats)
       .catch((e: Error) => setErr(e.message))
+  }, [])
+
+  useEffect(() => {
+    const el = statsRef.current
+    if (!el) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setStatsVisible(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.25 }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [])
 
   return (
@@ -108,7 +140,7 @@ export function Home() {
       </section>
 
       {/* Dark Stats Section inspired by Nightsable Card */}
-      <section className="landing-stats-section" aria-live="polite">
+      <section ref={statsRef} className="landing-stats-section" aria-live="polite">
         <div className="landing-section-head">
           <span className="landing-kicker">Live Platform Metrics</span>
           <h2 className="landing-section-title">Why GUNA Framework?</h2>
@@ -123,7 +155,7 @@ export function Home() {
         <div className="landing-stats-grid">
           <div className="landing-stat-card">
             <div className="landing-stat-value">
-              {stats ? <AnimatedNumber target={stats.contractors} /> : '—'}
+              {stats ? <AnimatedNumber target={stats.contractors} active={statsVisible} /> : '—'}
               <span className="landing-stat-plus">+</span>
             </div>
             <h3 className="landing-stat-label">Registered Contractors</h3>
@@ -138,7 +170,7 @@ export function Home() {
 
           <div className="landing-stat-card">
             <div className="landing-stat-value">
-              {stats ? <AnimatedNumber target={stats.tenders} /> : '—'}
+              {stats ? <AnimatedNumber target={stats.tenders} active={statsVisible} /> : '—'}
             </div>
             <h3 className="landing-stat-label">Active Tenders</h3>
             <p className="landing-stat-text">
@@ -152,7 +184,7 @@ export function Home() {
 
           <div className="landing-stat-card">
             <div className="landing-stat-value">
-              {stats ? <AnimatedNumber target={stats.bids} /> : '—'}
+              {stats ? <AnimatedNumber target={stats.bids} active={statsVisible} /> : '—'}
               <span className="landing-stat-plus">+</span>
             </div>
             <h3 className="landing-stat-label">Total Bids Evaluated</h3>
