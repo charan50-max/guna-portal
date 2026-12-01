@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { PortalSessionProvider } from './context/PortalSessionContext'
 
 const Home = lazy(() =>
   import('./pages/Home').then((m) => ({ default: m.Home }))
@@ -21,41 +22,43 @@ function RouteFallback() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Layout />}>
-        <Route
-          index
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <Home />
-            </Suspense>
-          }
-        />
-        <Route
-          path="public"
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <PublicPortal />
-            </Suspense>
-          }
-        />
-        <Route
-          path="official"
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <OfficialPortal />
-            </Suspense>
-          }
-        />
-        <Route
-          path="contractor"
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <ContractorPortal />
-            </Suspense>
-          }
-        />
-      </Route>
-    </Routes>
+    <PortalSessionProvider>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route
+            index
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <Home />
+              </Suspense>
+            }
+          />
+          <Route
+            path="public"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <PublicPortal />
+              </Suspense>
+            }
+          />
+          <Route
+            path="official"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <OfficialPortal />
+              </Suspense>
+            }
+          />
+          <Route
+            path="contractor"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <ContractorPortal />
+              </Suspense>
+            }
+          />
+        </Route>
+      </Routes>
+    </PortalSessionProvider>
   )
 }

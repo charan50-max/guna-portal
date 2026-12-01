@@ -1,20 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { api, type StatsSummary } from '../api/client'
-import { ThemeToggle } from '../components/ThemeToggle'
+import { AlertBanner, StatusBadge } from '../components/ui/Primitives'
+import { usePortalSession } from '../context/portalSessionStore'
+import { formatDateTime } from '../utils/format'
 import './Home.css'
 
-const navItems = [
-  { to: '/', label: 'Home' },
-  { to: '/public', label: 'Public' },
-  { to: '/contractor', label: 'Contractor' },
-  { to: '/official', label: 'Official' },
-] as const
-
-function AnimatedNumber({
+function AnimatedMetric({
   target,
   active,
-  duration = 1400,
+  duration = 950,
 }: {
   target: number
   active: boolean
@@ -23,14 +18,7 @@ function AnimatedNumber({
   const [value, setValue] = useState(0)
 
   useEffect(() => {
-    if (!active) {
-      setValue(0)
-      return
-    }
-    if (target <= 0) {
-      setValue(0)
-      return
-    }
+    if (!active || target <= 0) return
 
     let rafId = 0
     const start = performance.now()
@@ -38,7 +26,6 @@ function AnimatedNumber({
     const tick = (now: number) => {
       const elapsed = now - start
       const progress = Math.min(elapsed / duration, 1)
-      // Ease-out cubic
       const eased = 1 - Math.pow(1 - progress, 3)
       setValue(Math.round(eased * target))
       if (progress < 1) {
@@ -50,19 +37,87 @@ function AnimatedNumber({
     return () => cancelAnimationFrame(rafId)
   }, [target, active, duration])
 
-  return <>{value.toLocaleString()}</>
+  const shown = !active || target <= 0 ? 0 : value
+  return <>{shown.toLocaleString('en-IN')}</>
 }
+
+const PARAMETERS = [
+  {
+    code: 'FIN',
+    name: 'Financial Health',
+    desc: 'Evaluates multi-year financial stability and Return on Equity trajectory.',
+    note: 'Higher score indicates stronger fiscal resilience',
+  },
+  {
+    code: 'OTP',
+    name: 'On-Time Delivery',
+    desc: 'Measures the historical proportion of contracted works completed on schedule.',
+    note: '100 represents consistent on-schedule completion',
+  },
+  {
+    code: 'DLY',
+    name: 'Schedule Adherence',
+    desc: 'Quantifies timeline discipline and absence of execution delays across projects.',
+    note: '100 indicates zero recorded schedule delays',
+  },
+  {
+    code: 'COV',
+    name: 'Budget Control',
+    desc: 'Tracks adherence to sanctioned project estimates without cost overruns.',
+    note: '100 indicates zero recorded cost overruns',
+  },
+  {
+    code: 'GRV',
+    name: 'Complaint Record',
+    desc: 'Assesses the frequency and classified severity of verified project complaints.',
+    note: '100 represents an unblemished compliance record',
+  },
+] as const
+
+const WORKFLOW_STEPS = [
+  {
+    step: '01',
+    title: 'Contractor Registration',
+    detail: 'Verified GSTIN & master profile enrollment',
+  },
+  {
+    step: '02',
+    title: 'Data Assessment',
+    detail: 'Historical project, financial & compliance records',
+  },
+  {
+    step: '03',
+    title: 'Parameter Scoring',
+    detail: 'Objective 0–100 rating across FIN, OTP, DLY, COV & GRV',
+  },
+  {
+    step: '04',
+    title: 'Unified Evaluation',
+    detail: 'Confidence-weighted quality & bid competitiveness balance',
+  },
+  {
+    step: '05',
+    title: 'Published Outcome',
+    detail: 'Auditable rankings accessible for public verification',
+  },
+] as const
 
 export function Home() {
   const [stats, setStats] = useState<StatsSummary | null>(null)
+  const [fetchedAt, setFetchedAt] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [statsVisible, setStatsVisible] = useState(false)
   const statsRef = useRef<HTMLElement | null>(null)
 
+  const { contractor, official } = usePortalSession()
+
   useEffect(() => {
     api
       .stats()
-      .then(setStats)
+      .then((res) => {
+        setStats(res)
+        setFetchedAt(new Date().toISOString())
+      })
       .catch((e: Error) => setErr(e.message))
   }, [])
 
@@ -72,9 +127,12 @@ export function Home() {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setStatsVisible(entry.isIntersecting)
+        if (entry.isIntersecting) {
+          setStatsVisible(true)
+          observer.disconnect()
+        }
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     )
 
     observer.observe(el)
@@ -82,174 +140,265 @@ export function Home() {
   }, [])
 
   return (
-    <div className="landing-page">
-      {/* Hero Section with background.jpg and middle-aligned top navigation */}
-      <section className="landing-hero">
-        <div className="landing-hero-overlay" aria-hidden="true" />
-
-        <header className="landing-topbar">
-          <div className="landing-brand">
-            <img
-              src="/emblem-of-india-seeklogo.png"
-              width={32}
-              height={32}
-              alt="National Emblem of India"
-              className="landing-emblem"
-            />
-            <span className="landing-brand-name">GUNA Portal</span>
-          </div>
-
-          <nav className="landing-nav" aria-label="Primary">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                className={({ isActive }) =>
-                  isActive ? 'landing-nav-link is-active' : 'landing-nav-link'
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="landing-right-actions">
-            <div className="landing-ministry-tag">
+    <div className="home-root">
+      {/* A. Hero Section */}
+      <section className="home-hero">
+        <div className="shell home-hero-inner">
+          <div className="home-hero-badge-row">
+            <StatusBadge tone="saffron">Graded Unified Norms for Accreditation</StatusBadge>
+            <span className="home-hero-ministry">
               Ministry of Housing &amp; Urban Affairs
-            </div>
-            <ThemeToggle />
+            </span>
           </div>
-        </header>
 
-        <div className="landing-hero-content">
-          <p className="landing-eyebrow">Graded Unified Norms for Accreditation</p>
-          <h1 className="landing-title">
-            Transparent Tender Evaluation,
-            <br />
-            Unified by GUNA
+          <h1 className="home-hero-title">
+            Transparent Tender Evaluation, Unified by GUNA
           </h1>
-          <p className="landing-subtitle">
-            Choose a portal for tenders, contractor services, or official workflows.
+
+          <p className="home-hero-lead">
+            A standardized public procurement and contractor accreditation platform that
+            combines verified historical performance with competitive bid evaluation.
           </p>
-          <div className="landing-hero-actions">
-            <a href="#portals" className="landing-cta">
+
+          <div className="home-hero-actions">
+            <a href="#portals" className="btn home-btn-lg">
               Explore Portals
+            </a>
+            <a href="#framework" className="btn btn-secondary home-btn-lg">
+              Understand GUNA Framework
             </a>
           </div>
         </div>
       </section>
 
-      {/* Dark Stats Section inspired by Nightsable Card */}
-      <section ref={statsRef} className="landing-stats-section" aria-live="polite">
-        <div className="landing-section-head">
-          <span className="landing-kicker">Live Platform Metrics</span>
-          <h2 className="landing-section-title">Why GUNA Framework?</h2>
-          <p className="landing-section-desc">
-            Real-time transparency across registered contractors, active government tenders,
-            and evaluated bids.
-          </p>
+      {/* B. Live Platform Metrics */}
+      <section ref={statsRef} className="home-section" aria-live="polite">
+        <div className="shell">
+          <div className="home-section-header">
+            <div>
+              <span className="guna-eyebrow">Platform Telemetry</span>
+              <h2 className="home-section-title">Live Procurement Metrics</h2>
+            </div>
+            {fetchedAt && (
+              <span className="home-timestamp">
+                Synced {formatDateTime(fetchedAt)}
+              </span>
+            )}
+          </div>
+
+          {err && (
+            <AlertBanner tone="error" title="Unable to load live platform metrics">
+              {err}
+            </AlertBanner>
+          )}
+
+          <div className="home-metrics-grid">
+            <article className="home-metric-card">
+              <div className="home-metric-top">
+                <span className="home-metric-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+                <span className="home-metric-label">Registered Contractors</span>
+              </div>
+              <div className="home-metric-number tabular">
+                {stats ? <AnimatedMetric target={stats.contractors} active={statsVisible} /> : '—'}
+              </div>
+              <p className="home-metric-desc">
+                Accredited entities with GSTIN-linked compliance and historical execution records.
+              </p>
+              <Link to="/public?tab=search" className="home-metric-link">
+                Verify contractor records →
+              </Link>
+            </article>
+
+            <article className="home-metric-card">
+              <div className="home-metric-top">
+                <span className="home-metric-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 2v6h6" />
+                    <path d="M16 13H8M16 17H8M10 9H8" />
+                  </svg>
+                </span>
+                <span className="home-metric-label">Active Tenders</span>
+              </div>
+              <div className="home-metric-number tabular">
+                {stats ? <AnimatedMetric target={stats.tenders} active={statsVisible} /> : '—'}
+              </div>
+              <p className="home-metric-desc">
+                Published government infrastructure and urban development tenders on record.
+              </p>
+              <Link to="/public?tab=tenders" className="home-metric-link">
+                Browse published tenders →
+              </Link>
+            </article>
+
+            <article className="home-metric-card">
+              <div className="home-metric-top">
+                <span className="home-metric-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path d="M3 3v18h18" />
+                    <path d="m19 9-5 5-4-4-3 3" />
+                  </svg>
+                </span>
+                <span className="home-metric-label">Total Bids Evaluated</span>
+              </div>
+              <div className="home-metric-number tabular">
+                {stats ? <AnimatedMetric target={stats.bids} active={statsVisible} /> : '—'}
+              </div>
+              <p className="home-metric-desc">
+                Contractor bid submissions recorded under the unified GUNA assessment model.
+              </p>
+              <Link to="/public?tab=results" className="home-metric-link">
+                View evaluation outcomes →
+              </Link>
+            </article>
+          </div>
         </div>
+      </section>
 
-        {err && <div className="landing-error">{err}</div>}
-
-        <div className="landing-stats-grid">
-          <div className="landing-stat-card">
-            <div className="landing-stat-value">
-              {stats ? <AnimatedNumber target={stats.contractors} active={statsVisible} /> : '—'}
-              <span className="landing-stat-plus">+</span>
+      {/* C. Portal Access Cards */}
+      <section id="portals" className="home-section home-section--alt">
+        <div className="shell">
+          <div className="home-section-header">
+            <div>
+              <span className="guna-eyebrow">Role-Based Workspaces</span>
+              <h2 className="home-section-title">Select Your Portal</h2>
+              <p className="home-section-sub">
+                Dedicated interfaces for public transparency, registered contractors, and
+                authorized procurement officials.
+              </p>
             </div>
-            <h3 className="landing-stat-label">Registered Contractors</h3>
-            <p className="landing-stat-text">
-              Verified contractors evaluated across financial health, on-time delivery,
-              and compliance records.
-            </p>
-            <Link to="/public" className="landing-stat-link">
-              Learn more <span aria-hidden="true">↗</span>
-            </Link>
           </div>
 
-          <div className="landing-stat-card">
-            <div className="landing-stat-value">
-              {stats ? <AnimatedNumber target={stats.tenders} active={statsVisible} /> : '—'}
-            </div>
-            <h3 className="landing-stat-label">Active Tenders</h3>
-            <p className="landing-stat-text">
-              Open public infrastructure and urban development tenders currently accepting
-              competitive bids.
-            </p>
-            <Link to="/contractor" className="landing-stat-link">
-              Learn more <span aria-hidden="true">↗</span>
+          <div className="home-portals-grid">
+            <Link to="/public" className="home-portal-card">
+              <div className="home-portal-head">
+                <span className="home-portal-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </span>
+                <StatusBadge tone="success">Open Access</StatusBadge>
+              </div>
+              <h3 className="home-portal-title">General Public</h3>
+              <p className="home-portal-desc">
+                Search published tenders, verify contractor profiles via GSTIN, and inspect
+                final evaluation score tables without signing in.
+              </p>
+              <span className="home-portal-cta">Open Public Portal →</span>
             </Link>
-          </div>
 
-          <div className="landing-stat-card">
-            <div className="landing-stat-value">
-              {stats ? <AnimatedNumber target={stats.bids} active={statsVisible} /> : '—'}
-              <span className="landing-stat-plus">+</span>
-            </div>
-            <h3 className="landing-stat-label">Total Bids Evaluated</h3>
-            <p className="landing-stat-text">
-              Submissions scored objectively using the 0–100 Graded Unified Norms for
-              Accreditation scale.
-            </p>
-            <Link to="/official" className="landing-stat-link">
-              Learn more <span aria-hidden="true">↗</span>
+            <Link to="/contractor" className="home-portal-card">
+              <div className="home-portal-head">
+                <span className="home-portal-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <rect x="2" y="7" width="20" height="14" rx="2" />
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                  </svg>
+                </span>
+                <StatusBadge tone={contractor ? 'success' : 'neutral'}>
+                  {contractor ? `Signed in: ${contractor.companyId}` : 'GSTIN Verification'}
+                </StatusBadge>
+              </div>
+              <h3 className="home-portal-title">Contractor</h3>
+              <p className="home-portal-desc">
+                Access your verified company workspace to review GUNA parameter ratings,
+                submit tender bids, track bid history, and file grievances.
+              </p>
+              <span className="home-portal-cta">
+                {contractor ? 'Continue to Workspace →' : 'Verify & Enter Workspace →'}
+              </span>
+            </Link>
+
+            <Link to="/official" className="home-portal-card">
+              <div className="home-portal-head">
+                <span className="home-portal-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                </span>
+                <StatusBadge tone={official ? 'success' : 'warning'}>
+                  {official ? 'Session Active' : 'Restricted Access'}
+                </StatusBadge>
+              </div>
+              <h3 className="home-portal-title">Government Official</h3>
+              <p className="home-portal-desc">
+                Authorized procurement administration for registering officials, publishing
+                tenders, reviewing bids, computing rankings, and resolving grievances.
+              </p>
+              <span className="home-portal-cta">
+                {official ? 'Open Control Centre →' : 'Official Sign-In →'}
+              </span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Portals & Scoring Section */}
-      <section id="portals" className="landing-portals-section">
-        <div className="landing-role-grid">
-          <Link className="landing-role-card" to="/public">
-            <div className="landing-role-icon" aria-hidden="true">
-              ◉
+      {/* D. About GUNA Scoring */}
+      <section id="framework" className="home-section">
+        <div className="shell">
+          <div className="home-section-header">
+            <div>
+              <span className="guna-eyebrow">Accreditation Methodology</span>
+              <h2 className="home-section-title">GUNA Five-Parameter Evaluation</h2>
+              <p className="home-section-sub">
+                Every accredited contractor is assessed across five standardized parameters
+                normalized to a <strong>0–100 scale</strong>, where higher scores always
+                represent stronger performance — including Complaint Record (100 = clean
+                record with no adverse findings).
+              </p>
             </div>
-            <h2>General public</h2>
-            <p>Tenders, GSTIN lookup, and published evaluation results in one place.</p>
-          </Link>
+          </div>
 
-          <Link className="landing-role-card" to="/official">
-            <div className="landing-role-icon" aria-hidden="true">
-              ◆
+          <div className="home-params-grid">
+            {PARAMETERS.map((p) => (
+              <article key={p.code} className="home-param-card">
+                <div className="home-param-top">
+                  <span className="guna-mono-tag">{p.code}</span>
+                  <span className="home-param-scale tabular">0 – 100 Scale</span>
+                </div>
+                <h3 className="home-param-title">{p.name}</h3>
+                <p className="home-param-desc">{p.desc}</p>
+                <div className="home-param-bar-wrap" aria-hidden="true">
+                  <div className="home-param-bar">
+                    <div className="home-param-bar-fill" />
+                  </div>
+                  <div className="home-param-ticks tabular">
+                    <span>0</span>
+                    <span>50</span>
+                    <span>100 (Best)</span>
+                  </div>
+                </div>
+                <p className="home-param-note">{p.note}</p>
+              </article>
+            ))}
+          </div>
+
+          {/* Workflow Explanation */}
+          <div className="home-workflow-box">
+            <div className="home-workflow-head">
+              <h3 className="home-workflow-title">End-to-End Evaluation Workflow</h3>
+              <p className="home-workflow-sub">
+                How GUNA connects contractor accreditation records with tender bid rankings.
+              </p>
             </div>
-            <h2>Government official</h2>
-            <p>Tenders, bids, GUNA rankings, and grievance resolution (secure access).</p>
-          </Link>
-
-          <Link className="landing-role-card" to="/contractor">
-            <div className="landing-role-icon" aria-hidden="true">
-              ▣
+            <div className="home-workflow-steps">
+              {WORKFLOW_STEPS.map((w) => (
+                <div key={w.step} className="home-workflow-step">
+                  <span className="home-workflow-num mono">{w.step}</span>
+                  <strong className="home-workflow-name">{w.title}</strong>
+                  <span className="home-workflow-detail">{w.detail}</span>
+                </div>
+              ))}
             </div>
-            <h2>Contractor</h2>
-            <p>Performance metrics, bid submission, bid history, and grievance filing.</p>
-          </Link>
-        </div>
-
-        <div className="landing-info-panel">
-          <h3>About GUNA scoring</h3>
-          <p className="landing-info-lead">
-            Each contractor is evaluated on five areas, rated <strong>0–100</strong> (higher is better):
-          </p>
-          <ul>
-            <li>
-              <strong>Financial Health</strong> (FIN) — Stability based on 5-year financial trends
-            </li>
-            <li>
-              <strong>On-Time Delivery</strong> (OTP) — Track record of completing projects on schedule
-            </li>
-            <li>
-              <strong>Schedule Adherence</strong> (DLY) — Ability to stay within agreed timelines
-            </li>
-            <li>
-              <strong>Budget Control</strong> (COV) — Ability to stay within approved budgets
-            </li>
-            <li>
-              <strong>Complaint Record</strong> (GRV) — Severity of past complaints (100 = clean record)
-            </li>
-          </ul>
+          </div>
         </div>
       </section>
     </div>

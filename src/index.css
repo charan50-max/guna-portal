@@ -1,3 +1,65 @@
+:root {
+  /* Global Design System Palette */
+  --navy: #101a30;
+  --navy-hover: #1b2b4d;
+  --saffron: #c77b29;
+  --saffron-soft: rgba(199, 123, 41, 0.12);
+  --green: #21845b;
+  --green-soft: rgba(33, 132, 91, 0.12);
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-muted: #eef2f6;
+  --text: #101a30;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --success: #21845b;
+  --warning: #d99a35;
+  --warning-soft: rgba(217, 154, 53, 0.14);
+  --error: #dc2626;
+  --error-soft: rgba(220, 38, 38, 0.1);
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii & Shadows */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --shadow-xs: 0 1px 2px rgba(16, 26, 48, 0.05);
+  --shadow-sm: 0 2px 6px rgba(16, 26, 48, 0.06);
+  --shadow-md: 0 8px 24px rgba(16, 26, 48, 0.08);
+}
+
+html[data-theme='dark'] {
+  --navy: #f1f5f9;
+  --navy-hover: #e2e8f0;
+  --saffron: #e0923e;
+  --saffron-soft: rgba(224, 146, 62, 0.16);
+  --green: #2ea876;
+  --green-soft: rgba(46, 168, 118, 0.16);
+  --bg: #0b101b;
+  --surface: #121a2b;
+  --surface-subtle: #172136;
+  --surface-muted: #1d2942;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #24324b;
+  --border-strong: #334566;
+  --success: #2ea876;
+  --warning: #e5aa47;
+  --warning-soft: rgba(229, 170, 71, 0.16);
+  --error: #ef4444;
+  --error-soft: rgba(239, 68, 68, 0.16);
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
 *,
 *::before,
 *::after {
@@ -7,21 +69,539 @@
 html {
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  background-color: var(--bg);
+  background-image: url('/groovepaper.png');
+  background-repeat: repeat;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.9375rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-theme='dark'] body {
+  background-color: #0d1322;
+  background-image: none;
 }
 
 #root {
   min-height: 100vh;
 }
 
-/* Lazy route placeholder — no animation, minimal cost */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-sans);
+  color: var(--text);
+  margin-top: 0;
+  letter-spacing: -0.015em;
+}
+
+h1 {
+  font-weight: 700;
+}
+
+h2 {
+  font-weight: 600;
+}
+
+h3,
+h4 {
+  font-weight: 600;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
+}
+
+.mono,
+code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 .route-fallback {
-  min-height: 10rem;
-  border-radius: 10px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  min-height: 12rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+/* ── Shared Design System Primitives (Center-Aligned) ── */
+.guna-page-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.85rem;
+  max-width: 760px;
+  margin: 0 auto 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.guna-page-header-main {
+  max-width: 64ch;
+  margin: 0 auto;
+}
+
+.guna-eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--saffron);
+  margin-bottom: 0.35rem;
+}
+
+.guna-page-title {
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  margin: 0 0 0.35rem;
+}
+
+.guna-page-desc {
+  margin: 0 auto;
+  font-size: 0.925rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.guna-page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+/* Segmented Sub-Navbar Tabs (matches Primary Navbar UI) */
+.guna-tabs,
+.tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.28rem;
+  margin: 0 auto 1.5rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.guna-tab,
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.46rem 1.05rem;
+  border: none;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.guna-tab:hover,
+.tab:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme='dark'] .guna-tab:hover,
+html[data-theme='dark'] .tab:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.guna-tab.is-active,
+.tab.active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+.guna-tab:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 2px;
+}
+
+.guna-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.15rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.guna-tab.is-active .guna-tab-count {
+  background: var(--navy);
+  color: var(--surface);
+}
+
+/* Badges */
+.guna-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.guna-badge--success {
+  background: var(--green-soft);
+  color: var(--success);
+  border-color: rgba(33, 132, 91, 0.25);
+}
+
+.guna-badge--warning {
+  background: var(--warning-soft);
+  color: #9a6412;
+  border-color: rgba(217, 154, 53, 0.3);
+}
+
+html[data-theme='dark'] .guna-badge--warning {
+  color: #f3c16b;
+}
+
+.guna-badge--error {
+  background: var(--error-soft);
+  color: var(--error);
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+.guna-badge--neutral {
+  background: var(--surface-muted);
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+.guna-badge--navy {
+  background: #101a30;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .guna-badge--navy {
+  background: #24324b;
+  color: #f1f5f9;
+}
+
+.guna-badge--saffron {
+  background: var(--saffron-soft);
+  color: var(--saffron);
+  border-color: rgba(199, 123, 41, 0.28);
+}
+
+.guna-mono-tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.14rem 0.42rem;
+  border-radius: var(--radius-xs);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+/* Alerts */
+.guna-alert {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  margin: 0.85rem 0;
+  font-size: 0.875rem;
+}
+
+.guna-alert--info {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.guna-alert--success {
+  background: var(--green-soft);
+  border-color: rgba(33, 132, 91, 0.3);
+  color: var(--success);
+}
+
+.guna-alert--warning {
+  background: var(--warning-soft);
+  border-color: rgba(217, 154, 53, 0.35);
+  color: #9a6412;
+}
+
+html[data-theme='dark'] .guna-alert--warning {
+  color: #f3c16b;
+}
+
+.guna-alert--error {
+  background: var(--error-soft);
+  border-color: rgba(220, 38, 38, 0.3);
+  color: var(--error);
+}
+
+.guna-alert-title {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.15rem;
+}
+
+.guna-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: currentColor;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.guna-icon-btn:hover {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+/* Skeletons & Empty States */
+.guna-skeleton-stack {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.5rem 0;
+}
+
+.guna-skeleton-row {
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  opacity: 0.75;
+}
+
+.guna-empty-state {
+  text-align: center;
+  padding: 2.5rem 1.25rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+}
+
+.guna-empty-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+
+.guna-empty-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  margin: 0 0 0.3rem;
+}
+
+.guna-empty-desc {
+  font-size: 0.875rem;
+  color: var(--muted);
+  max-width: 46ch;
+  margin: 0 auto;
+}
+
+.guna-empty-action {
+  margin-top: 1rem;
+}
+
+/* Modal Dialog */
+.guna-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(16, 26, 48, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.guna-modal {
+  width: 100%;
+  max-width: 600px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.guna-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.guna-modal-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.guna-modal-subtitle {
+  font-size: 0.825rem;
+  color: var(--muted);
+  margin: 0.2rem 0 0;
+}
+
+.guna-modal-body {
+  padding: 1.25rem 1.35rem;
+}
+
+.guna-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding: 0.9rem 1.35rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+/* Pagination */
+.guna-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0.95rem;
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.825rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.guna-pagination-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.guna-pagination-page {
+  font-weight: 500;
+  color: var(--text);
+  padding: 0 0.35rem;
+}
+
+/* Score Bar */
+.guna-score-card {
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.guna-score-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.guna-score-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.guna-score-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.guna-score-val {
+  font-size: 0.925rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.guna-score-max {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-left: 0.1rem;
+}
+
+.guna-score-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.guna-score-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.guna-score-desc {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
 }

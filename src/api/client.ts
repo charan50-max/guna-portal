@@ -113,10 +113,24 @@ export type GrievanceRow = {
   created_at: string | null
 }
 
+export type ContractorMasterRow = {
+  companyid: string
+  gstin: string
+  projectscompleted: number | null
+}
+
+export type StateRow = {
+  state_no: string
+  state_name: string
+}
+
 export const api = {
   stats: () => req<StatsSummary>('/stats/summary'),
+  states: () => req<StateRow[]>('/states'),
   tenders: () => req<TenderRow[]>('/tenders'),
   officials: () => req<OfficialRow[]>('/officials'),
+  contractorMaster: (companyId: string) =>
+    req<ContractorMasterRow | null>(`/contractor/${encodeURIComponent(companyId)}/master`),
   contractorByGstin: (gstin: string) =>
     req<ContractorByGstin>(`/contractor/by-gstin/${encodeURIComponent(gstin)}`),
   gunaScore: (companyId: string) =>
