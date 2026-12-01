@@ -26,6 +26,19 @@ export function Layout() {
 
   const pageTitle = pathTitles[loc.pathname] ?? 'GUNA'
 
+  if (loc.pathname === '/') {
+    return (
+      <div className="portal-root portal-root--landing">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <main id="main-content" tabIndex={-1}>
+          <Outlet />
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="portal-root">
       <a href="#main-content" className="skip-link">
@@ -62,7 +75,7 @@ export function Layout() {
                 <span className="ministry-hi"> · आवासन और शहरी कार्य मंत्रालय</span>
               </p>
               <h1 className="portal-title">GUNA Tender Evaluation</h1>
-              <p className="portal-tagline">Government Unified Numeric Assessment</p>
+              <p className="portal-tagline">Graded Unified Norms for Accreditation</p>
             </div>
           </div>
         </div>
