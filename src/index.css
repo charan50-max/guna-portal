@@ -703,3 +703,163 @@ html[data-theme='dark'] .guna-alert--warning {
   color: var(--muted);
   line-height: 1.45;
 }
+
+/* ── Global Loading, Shimmer Skeletons, Copyable Tender ID & Toasts ── */
+@keyframes guna-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes guna-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes guna-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.guna-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  animation: guna-spin 0.75s linear infinite;
+}
+
+.guna-spinner--sm svg {
+  width: 15px;
+  height: 15px;
+}
+
+.guna-spinner--md svg {
+  width: 22px;
+  height: 22px;
+}
+
+.guna-spinner--lg svg {
+  width: 30px;
+  height: 30px;
+}
+
+.guna-page-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 14rem;
+  color: var(--muted);
+}
+
+.guna-page-loader-text {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.guna-skeleton {
+  display: inline-block;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(
+    90deg,
+    var(--surface-muted) 25%,
+    var(--border) 50%,
+    var(--surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: guna-shimmer 1.6s ease-in-out infinite;
+  vertical-align: middle;
+}
+
+/* Copyable Tender ID */
+.guna-copy-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.guna-copy-id:hover {
+  border-color: var(--saffron);
+  background: var(--saffron-soft);
+}
+
+.guna-copy-id:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 2px;
+}
+
+.guna-copy-id.is-copied {
+  border-color: var(--success);
+  background: var(--green-soft);
+  color: var(--success);
+}
+
+.guna-copy-icon {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.65;
+  transition: opacity 0.16s ease;
+}
+
+.guna-copy-id:hover .guna-copy-icon,
+.guna-copy-id.is-copied .guna-copy-icon {
+  opacity: 1;
+}
+
+/* Toast Stack */
+.guna-toast-stack {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 250;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.guna-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: #101a30;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--shadow-md);
+  font-size: 0.825rem;
+  font-weight: 500;
+  pointer-events: auto;
+  animation: guna-toast-in 0.2s ease-out;
+}
+
+.guna-toast--success {
+  border-left: 3px solid var(--success);
+}
+
+.guna-toast--error {
+  border-left: 3px solid var(--error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guna-spinner,
+  .guna-skeleton,
+  .guna-toast {
+    animation: none;
+  }
+}

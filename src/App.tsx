@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { PageLoader } from './components/ui/Loading'
+import { ToastProvider } from './components/ui/Toast'
 import { PortalSessionProvider } from './context/PortalSessionContext'
 
 const Home = lazy(() =>
@@ -17,13 +19,14 @@ const ContractorPortal = lazy(() =>
 )
 
 function RouteFallback() {
-  return <div className="route-fallback" role="status" aria-live="polite" />
+  return <PageLoader label="Loading page…" />
 }
 
 export default function App() {
   return (
-    <PortalSessionProvider>
-      <Routes>
+    <ToastProvider>
+      <PortalSessionProvider>
+        <Routes>
         <Route path="/" element={<Layout />}>
           <Route
             index
@@ -60,5 +63,6 @@ export default function App() {
         </Route>
       </Routes>
     </PortalSessionProvider>
+    </ToastProvider>
   )
 }

@@ -18,6 +18,8 @@ import {
   SegmentedTabs,
   StatusBadge,
 } from '../components/ui/Primitives'
+import { ButtonLoader, CardSkeleton, TableSkeleton } from '../components/ui/Loading'
+import { CopyableTenderId } from '../components/ui/CopyableTenderId'
 import { usePortalSession } from '../context/portalSessionStore'
 import { downloadCsv } from '../utils/exportCsv'
 import {
@@ -491,7 +493,9 @@ export function ContractorPortal() {
             )}
 
             <button type="submit" className="btn" disabled={authLoading}>
-              {authLoading ? 'Verifying Credentials…' : 'Verify & Access Workspace'}
+              <ButtonLoader loading={authLoading} loadingText="Verifying…">
+                Verify &amp; Access Workspace
+              </ButtonLoader>
             </button>
           </form>
         </section>
@@ -520,7 +524,9 @@ export function ContractorPortal() {
               onClick={() => void refreshWorkspace(contractor.companyId)}
               disabled={workspaceLoading}
             >
-              {workspaceLoading ? 'Syncing…' : 'Refresh Data'}
+              <ButtonLoader loading={workspaceLoading} loadingText="Syncing…">
+                Refresh Data
+              </ButtonLoader>
             </button>
             <button
               type="button"
@@ -556,7 +562,7 @@ export function ContractorPortal() {
       {tab === 'dashboard' && (
         <div className="guna-workspace" role="tabpanel" aria-label="Contractor Dashboard">
           {workspaceLoading && !score ? (
-            <LoadingSkeleton rows={4} />
+            <CardSkeleton items={4} />
           ) : (
             <>
               <div className="guna-kpi-grid">
@@ -695,7 +701,7 @@ export function ContractorPortal() {
             )}
           </div>
 
-          {workspaceLoading && !score && <LoadingSkeleton rows={5} />}
+          {workspaceLoading && !score && <CardSkeleton items={4} />}
 
           {score && score.GUNA_Score === 'NEW' && (
             <EmptyState
@@ -791,7 +797,7 @@ export function ContractorPortal() {
                   <strong>Bid Reference:</strong> <span className="mono">{bidReceipt.reference}</span>
                 </div>
                 <div>
-                  <strong>Tender ID:</strong> <span className="mono">{bidReceipt.tenderId}</span> ·{' '}
+                  <strong>Tender ID:</strong> <CopyableTenderId tenderId={bidReceipt.tenderId} variant="plain" /> ·{' '}
                   <strong>Bid Value:</strong> <span className="tabular">{formatCrore(bidReceipt.bidValue)}</span>
                 </div>
                 <div>
@@ -847,7 +853,7 @@ export function ContractorPortal() {
                 <div className="guna-kv-grid">
                   <div className="guna-kv-item">
                     <span className="guna-kv-label">Tender ID</span>
-                    <span className="guna-kv-val mono">{selectedBidTender.tender_id}</span>
+                    <CopyableTenderId tenderId={selectedBidTender.tender_id} variant="plain" />
                   </div>
                   <div className="guna-kv-item">
                     <span className="guna-kv-label">Jurisdiction</span>
@@ -950,7 +956,9 @@ export function ContractorPortal() {
                   ← Back
                 </button>
                 <button type="submit" className="btn" disabled={bidSubmitting}>
-                  {bidSubmitting ? 'Recording Bid…' : 'Confirm & Submit Bid'}
+                  <ButtonLoader loading={bidSubmitting} loadingText="Submitting…">
+                    Confirm &amp; Submit Bid
+                  </ButtonLoader>
                 </button>
               </div>
             </form>
@@ -1027,7 +1035,20 @@ export function ContractorPortal() {
             </select>
           </div>
 
-          {workspaceLoading && myBids.length === 0 && <LoadingSkeleton rows={4} />}
+          {workspaceLoading && myBids.length === 0 && (
+            <TableSkeleton
+              headers={[
+                'Bid Reference',
+                'Tender ID',
+                'Description',
+                'Jurisdiction',
+                'Bid Value',
+                'Status',
+                'Actions',
+              ]}
+              rows={4}
+            />
+          )}
 
           {!workspaceLoading && myBids.length === 0 && (
             <EmptyState
@@ -1068,7 +1089,7 @@ export function ContractorPortal() {
                       <tr key={b.tender_id}>
                         <td className="mono">{`BID-${b.tender_id}-${contractor.companyId}`}</td>
                         <td>
-                          <span className="guna-mono-tag">{b.tender_id}</span>
+                          <CopyableTenderId tenderId={b.tender_id} />
                         </td>
                         <td>{b.description ?? '—'}</td>
                         <td>{formatTenderJurisdiction(b.tender_id, b.state_code)}</td>
@@ -1234,7 +1255,9 @@ export function ContractorPortal() {
               </label>
 
               <button type="submit" className="btn" disabled={grvSubmitting}>
-                {grvSubmitting ? 'Filing Grievance…' : 'Submit Formal Grievance'}
+                <ButtonLoader loading={grvSubmitting} loadingText="Submitting…">
+                  Submit Formal Grievance
+                </ButtonLoader>
               </button>
             </form>
           </section>
@@ -1283,7 +1306,7 @@ export function ContractorPortal() {
                         </StatusBadge>
                       </div>
                       <div style={{ fontSize: '0.8rem', color: 'var(--muted)', marginBottom: '0.5rem' }}>
-                        Tender <span className="mono">{g.tender_id}</span> · Filed {formatDateTime(g.created_at)}
+                        Tender <CopyableTenderId tenderId={g.tender_id} variant="plain" /> · Filed {formatDateTime(g.created_at)}
                       </div>
                       <p style={{ fontSize: '0.85rem', margin: '0 0 0.75rem' }}>{g.issue_text}</p>
 

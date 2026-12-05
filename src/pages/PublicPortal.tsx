@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   api,
@@ -13,7 +13,6 @@ import {
 import {
   AlertBanner,
   EmptyState,
-  LoadingSkeleton,
   ModalDialog,
   PageHeader,
   Pagination,
@@ -21,6 +20,8 @@ import {
   SegmentedTabs,
   StatusBadge,
 } from '../components/ui/Primitives'
+import { ButtonLoader, CardSkeleton, TableSkeleton } from '../components/ui/Loading'
+import { CopyableTenderId } from '../components/ui/CopyableTenderId'
 import { downloadCsv } from '../utils/exportCsv'
 import {
   formatCrore,
@@ -121,29 +122,28 @@ export function PublicPortal() {
   const [finalRes, setFinalRes] = useState<FinalTableResult | null>(null)
   const [inspectRow, setInspectRow] = useState<FinalRow | null>(null)
 
-  useEffect(() => {
-    let active = true
+  const loadTenders = useCallback(() => {
+    setTendersLoading(true)
+    setTendersErr(null)
     Promise.all([
       api.tenders(),
       api.officials().catch(() => [] as OfficialRow[]),
     ])
       .then(([tRows, oRows]) => {
-        if (!active) return
         setTenders(tRows)
         setOfficials(oRows)
-        setTendersErr(null)
       })
       .catch((e: Error) => {
-        if (!active) return
         setTendersErr(e.message)
       })
       .finally(() => {
-        if (active) setTendersLoading(false)
+        setTendersLoading(false)
       })
-    return () => {
-      active = false
-    }
   }, [])
+
+  useEffect(() => {
+    loadTenders()
+  }, [loadTenders])
 
   function handleTabChange(next: Tab) {
     setTab(next)
@@ -438,11 +438,29 @@ export function PublicPortal() {
             </select>
           </div>
 
-          {tendersLoading && <LoadingSkeleton rows={5} />}
+          {tendersLoading && (
+            <TableSkeleton
+              headers={[
+                'Tender ID',
+                'Jurisdiction',
+                'Scope / Description',
+                'Issuing Authority',
+                'Published Date',
+                'Actions',
+              ]}
+              rows={5}
+              colWidths={['112px', '110px', '220px', '150px', '105px', '96px']}
+            />
+          )}
 
           {tendersErr && (
             <AlertBanner tone="error" title="Could not retrieve published tenders">
-              {tendersErr}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <span>{tendersErr}</span>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={loadTenders}>
+                  Retry
+                </button>
+              </div>
             </AlertBanner>
           )}
 
@@ -494,7 +512,7 @@ export function PublicPortal() {
                       return (
                         <tr key={t.tender_id}>
                           <td>
-                            <span className="guna-mono-tag">{t.tender_id}</span>
+                            <CopyableTenderId tenderId={t.tender_id} />
                           </td>
                           <td>{formatTenderJurisdiction(t.tender_id, t.state_code)}</td>
                           <td>{t.description}</td>
@@ -563,7 +581,7 @@ export function PublicPortal() {
               <div className="guna-kv-grid">
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">Tender ID</span>
-                  <span className="guna-kv-val mono">{selectedTender.tender_id}</span>
+                  <CopyableTenderId tenderId={selectedTender.tender_id} variant="plain" />
                 </div>
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">Jurisdiction</span>
@@ -661,7 +679,9 @@ export function PublicPortal() {
               )}
             </div>
             <button type="submit" className="btn" disabled={searchLoading}>
-              {searchLoading ? 'Verifying…' : 'Verify Contractor'}
+              <ButtonLoader loading={searchLoading} loadingText="Searching…">
+                Verify Contractor
+              </ButtonLoader>
             </button>
           </form>
 
@@ -677,7 +697,7 @@ export function PublicPortal() {
             </AlertBanner>
           )}
 
-          {searchLoading && <LoadingSkeleton rows={3} />}
+          {searchLoading && <CardSkeleton items={6} />}
 
           {searchNotFound && (
             <EmptyState
@@ -827,7 +847,9 @@ export function PublicPortal() {
               )}
             </div>
             <button type="submit" className="btn" disabled={resultsLoading}>
-              {resultsLoading ? 'Loading Outcomes…' : 'Lookup Evaluation'}
+              <ButtonLoader loading={resultsLoading} loadingText="Loading…">
+                Lookup Evaluation
+              </ButtonLoader>
             </button>
           </form>
 
@@ -843,7 +865,23 @@ export function PublicPortal() {
             </AlertBanner>
           )}
 
-          {resultsLoading && <LoadingSkeleton rows={4} />}
+          {resultsLoading && (
+            <TableSkeleton
+              headers={[
+                'Rank',
+                'Company ID',
+                'GSTIN',
+                'GUNA Score',
+                'Bid Value',
+                'Quality (%)',
+                'Value (%)',
+                'Confidence',
+                'Composite Score',
+                'Parameters',
+              ]}
+              rows={4}
+            />
+          )}
 
           {finalRes?.error && (
             <EmptyState
@@ -865,7 +903,7 @@ export function PublicPortal() {
               <div className="guna-kv-grid">
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">Tender ID</span>
-                  <span className="guna-kv-val mono">{finalRes.TenderID}</span>
+                  <CopyableTenderId tenderId={finalRes.TenderID ?? ''} variant="plain" />
                 </div>
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">Jurisdiction</span>

@@ -20,6 +20,8 @@ import {
   SegmentedTabs,
   StatusBadge,
 } from '../components/ui/Primitives'
+import { ButtonLoader, CardSkeleton, TableSkeleton } from '../components/ui/Loading'
+import { CopyableTenderId } from '../components/ui/CopyableTenderId'
 import { usePortalSession } from '../context/portalSessionStore'
 import { downloadCsv } from '../utils/exportCsv'
 import {
@@ -527,7 +529,9 @@ export function OfficialPortal() {
             )}
 
             <button type="submit" className="btn" disabled={loginLoading}>
-              {loginLoading ? 'Authenticating…' : 'Sign In to Official Control Centre'}
+              <ButtonLoader loading={loginLoading} loadingText="Signing in…">
+                Sign In to Official Control Centre
+              </ButtonLoader>
             </button>
           </form>
         </section>
@@ -559,7 +563,9 @@ export function OfficialPortal() {
               onClick={() => void refreshAdminData()}
               disabled={dataLoading}
             >
-              {dataLoading ? 'Syncing…' : 'Refresh Registry'}
+              <ButtonLoader loading={dataLoading} loadingText="Syncing…">
+                Refresh Registry
+              </ButtonLoader>
             </button>
             <button
               type="button"
@@ -596,7 +602,7 @@ export function OfficialPortal() {
       {tab === 'dashboard' && (
         <div className="guna-workspace" role="tabpanel" aria-label="Official Dashboard">
           {dataLoading && !stats ? (
-            <LoadingSkeleton rows={4} />
+            <CardSkeleton items={4} />
           ) : (
             <>
               <div className="guna-kpi-grid">
@@ -776,7 +782,9 @@ export function OfficialPortal() {
               </label>
 
               <button type="submit" className="btn" disabled={offSubmitting}>
-                {offSubmitting ? 'Registering…' : 'Create Official'}
+                <ButtonLoader loading={offSubmitting} loadingText="Saving…">
+                  Create Official
+                </ButtonLoader>
               </button>
             </form>
           </section>
@@ -843,7 +851,7 @@ export function OfficialPortal() {
               <div style={{ display: 'grid', gap: '0.25rem', marginTop: '0.25rem' }}>
                 <div>
                   <strong>Generated Tender ID:</strong>{' '}
-                  <span className="guna-mono-tag">{createdTender.tender_id}</span>
+                  <CopyableTenderId tenderId={createdTender.tender_id} />
                 </div>
                 <div>
                   <strong>Jurisdiction:</strong>{' '}
@@ -901,7 +909,9 @@ export function OfficialPortal() {
 
               <div>
                 <button type="submit" className="btn" disabled={tenderSubmitting}>
-                  {tenderSubmitting ? 'Publishing Tender…' : 'Publish Tender Notice'}
+                  <ButtonLoader loading={tenderSubmitting} loadingText="Publishing…">
+                    Publish Tender Notice
+                  </ButtonLoader>
                 </button>
               </div>
             </form>
@@ -957,7 +967,9 @@ export function OfficialPortal() {
                 onClick={() => void handleLoadBids()}
                 disabled={bidsLoading}
               >
-                {bidsLoading ? 'Loading…' : 'Load Bids'}
+                <ButtonLoader loading={bidsLoading} loadingText="Loading…">
+                  Load Bids
+                </ButtonLoader>
               </button>
             </div>
           </div>
@@ -968,14 +980,19 @@ export function OfficialPortal() {
             </AlertBanner>
           )}
 
-          {bidsLoading && <LoadingSkeleton rows={4} />}
+          {bidsLoading && (
+            <TableSkeleton
+              headers={['Company ID', 'Financial Bid Value', 'Relative to Lowest Quote', 'Contractor Details']}
+              rows={4}
+            />
+          )}
 
           {!bidsLoading && bidsLoadedTid && (
             <div style={{ display: 'grid', gap: '1rem', marginTop: '0.5rem' }}>
               <div className="guna-kv-grid">
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">Tender ID</span>
-                  <span className="guna-kv-val mono">{bidsLoadedTid}</span>
+                  <CopyableTenderId tenderId={bidsLoadedTid} variant="plain" />
                 </div>
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">Jurisdiction</span>
@@ -1196,7 +1213,9 @@ export function OfficialPortal() {
                 onClick={requestRankingConfirmation}
                 disabled={rankComputing}
               >
-                {rankComputing ? 'Computing Rankings…' : 'Compute Rankings'}
+                <ButtonLoader loading={rankComputing} loadingText="Computing…">
+                  Compute Rankings
+                </ButtonLoader>
               </button>
             </div>
           </div>
@@ -1249,7 +1268,23 @@ export function OfficialPortal() {
             </AlertBanner>
           )}
 
-          {rankComputing && <LoadingSkeleton rows={5} />}
+          {rankComputing && (
+            <TableSkeleton
+              headers={[
+                'Rank',
+                'Company ID',
+                'GSTIN',
+                'GUNA Score',
+                'Bid Value',
+                'Quality (%)',
+                'Value (%)',
+                'Confidence',
+                'Composite Score',
+                'Parameters',
+              ]}
+              rows={4}
+            />
+          )}
 
           {rankRes && !rankRes.error && rankRes.Results && rankRes.Results.length > 0 && topWinner && (
             <div style={{ display: 'grid', gap: '1.25rem', marginTop: '0.5rem' }}>
@@ -1470,7 +1505,20 @@ export function OfficialPortal() {
             </div>
           </div>
 
-          {dataLoading && grievances.length === 0 && <LoadingSkeleton rows={4} />}
+          {dataLoading && grievances.length === 0 && (
+            <TableSkeleton
+              headers={[
+                'Reference',
+                'Tender ID',
+                'Company ID',
+                'Filed Timestamp',
+                'Issue Summary',
+                'Status',
+                'Actions',
+              ]}
+              rows={4}
+            />
+          )}
 
           {!dataLoading && grievances.length === 0 && (
             <EmptyState
@@ -1507,7 +1555,7 @@ export function OfficialPortal() {
                       <tr key={g.id}>
                         <td className="mono">GRV-#{g.id}</td>
                         <td>
-                          <span className="guna-mono-tag">{g.tender_id}</span>
+                          <CopyableTenderId tenderId={g.tender_id} />
                         </td>
                         <td className="mono">{g.company_id}</td>
                         <td className="tabular">{formatDateTime(g.created_at)}</td>
@@ -1567,7 +1615,12 @@ export function OfficialPortal() {
                   disabled={resolvingId === selectedGrievance.id}
                   onClick={() => void handleResolveGrievance(selectedGrievance.id)}
                 >
-                  {resolvingId === selectedGrievance.id ? 'Updating…' : 'Mark Grievance Resolved'}
+                  <ButtonLoader
+                    loading={resolvingId === selectedGrievance.id}
+                    loadingText="Updating…"
+                  >
+                    Mark Grievance Resolved
+                  </ButtonLoader>
                 </button>
               )}
             </>
