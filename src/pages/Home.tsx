@@ -150,10 +150,10 @@ export function Home() {
           <div className="home-hero-badge-row">
             <motion.span
               className="guna-gradient-text"
-              initial={prefersReducedMotion ? false : { opacity: 0, filter: 'blur(10px)', y: 20 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, filter: 'blur(8px)', y: 14 }}
               whileInView={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.35, delay: 0.1 }}
+              transition={{ duration: 0.22, delay: 0.03 }}
             >
               Graded Unified Norms for Accreditation
             </motion.span>
@@ -161,8 +161,8 @@ export function Home() {
               as="span"
               animation="blurInUp"
               by="word"
-              delay={0.15}
-              duration={0.3}
+              delay={0.06}
+              duration={0.2}
               className="home-hero-ministry"
             >
               Ministry of Housing &amp; Urban Affairs
@@ -173,8 +173,8 @@ export function Home() {
             as="h1"
             animation="blurInUp"
             by="character"
-            delay={0.2}
-            duration={0.6}
+            delay={0.08}
+            duration={0.32}
             className="home-hero-title"
           >
             Transparent Tender Evaluation, Unified by GUNA
@@ -184,8 +184,8 @@ export function Home() {
             as="p"
             animation="blurInUp"
             by="word"
-            delay={0.3}
-            duration={0.3}
+            delay={0.18}
+            duration={0.22}
             className="home-hero-lead"
           >
             A standardized public procurement and contractor accreditation platform that combines verified historical performance with competitive bid evaluation.
@@ -193,10 +193,10 @@ export function Home() {
 
           <motion.div
             className="home-hero-actions"
-            initial={prefersReducedMotion ? false : { opacity: 0, filter: 'blur(10px)', y: 20 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, filter: 'blur(8px)', y: 14 }}
             whileInView={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.3, delay: 0.5 }}
+            transition={{ duration: 0.22, delay: 0.26 }}
           >
             <a href="#portals" className="btn home-btn-lg">
               Explore Portals

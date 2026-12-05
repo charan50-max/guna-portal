@@ -125,17 +125,36 @@ html[data-theme='dark'] .guna-gradient-text {
 }
 
 @media (max-width: 600px) {
+  .home-hero {
+    padding: 2.25rem 0 2.5rem;
+  }
+
   .home-hero-title {
-    font-size: 36px;
-    letter-spacing: -0.75px;
+    font-size: 32px;
+    letter-spacing: -0.6px;
+    max-width: 100%;
   }
 
   .home-hero-lead {
-    font-size: 16px;
+    font-size: 15.5px;
   }
 
   .guna-gradient-text {
     font-size: 14px;
+  }
+
+  .home-hero-ministry {
+    font-size: 13.5px;
+  }
+
+  .home-hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .home-btn-lg {
+    width: 100%;
+    max-width: 280px;
   }
 }
 

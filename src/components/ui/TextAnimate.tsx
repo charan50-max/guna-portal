@@ -95,25 +95,25 @@ const defaultItemAnimationVariants: Record<
   blurInUp: {
     container: defaultContainerVariants,
     item: {
-      hidden: { opacity: 0, filter: 'blur(10px)', y: 20 },
+      hidden: { opacity: 0, filter: 'blur(8px)', y: 14 },
       show: {
         opacity: 1,
         filter: 'blur(0px)',
         y: 0,
         transition: {
-          y: { duration: 0.3 },
-          opacity: { duration: 0.4 },
-          filter: { duration: 0.3 },
+          y: { duration: 0.22 },
+          opacity: { duration: 0.24 },
+          filter: { duration: 0.22 },
         },
       },
       exit: {
         opacity: 0,
-        filter: 'blur(10px)',
-        y: 20,
+        filter: 'blur(8px)',
+        y: 14,
         transition: {
-          y: { duration: 0.3 },
-          opacity: { duration: 0.4 },
-          filter: { duration: 0.3 },
+          y: { duration: 0.2 },
+          opacity: { duration: 0.2 },
+          filter: { duration: 0.2 },
         },
       },
     },
