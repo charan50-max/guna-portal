@@ -25,6 +25,26 @@
   margin-bottom: 1.15rem;
 }
 
+.guna-gradient-text {
+  display: inline-block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  background: linear-gradient(90deg, #ff9933 0%, #64748b 50%, #138808 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+html[data-theme='dark'] .guna-gradient-text {
+  background: linear-gradient(90deg, #ff9933 0%, #ffffff 50%, #138808 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
 .home-hero-ministry {
   font-size: 0.8rem;
   font-weight: 500;

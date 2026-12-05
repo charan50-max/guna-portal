@@ -145,7 +145,9 @@ export function Home() {
       <section className="home-hero">
         <div className="shell home-hero-inner">
           <div className="home-hero-badge-row">
-            <StatusBadge tone="saffron">Graded Unified Norms for Accreditation</StatusBadge>
+            <span className="guna-gradient-text">
+              Graded Unified Norms for Accreditation
+            </span>
             <span className="home-hero-ministry">
               Ministry of Housing &amp; Urban Affairs
             </span>
