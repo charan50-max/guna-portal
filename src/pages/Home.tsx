@@ -151,16 +151,23 @@ export function Home() {
             <TextAnimate
               as="span"
               animation="blurInUp"
-              by="word"
+              by="text"
               delay={0.1}
               duration={0.3}
               className="guna-gradient-text"
             >
               Graded Unified Norms for Accreditation
             </TextAnimate>
-            <span className="home-hero-ministry">
+            <TextAnimate
+              as="span"
+              animation="blurInUp"
+              by="word"
+              delay={0.15}
+              duration={0.3}
+              className="home-hero-ministry"
+            >
               Ministry of Housing &amp; Urban Affairs
-            </span>
+            </TextAnimate>
           </div>
 
           <TextAnimate
