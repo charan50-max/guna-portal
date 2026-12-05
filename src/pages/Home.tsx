@@ -148,16 +148,15 @@ export function Home() {
       <section className="home-hero">
         <div className="shell home-hero-inner">
           <div className="home-hero-badge-row">
-            <TextAnimate
-              as="span"
-              animation="blurInUp"
-              by="text"
-              delay={0.1}
-              duration={0.3}
+            <motion.span
               className="guna-gradient-text"
+              initial={prefersReducedMotion ? false : { opacity: 0, filter: 'blur(10px)', y: 20 }}
+              whileInView={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.35, delay: 0.1 }}
             >
               Graded Unified Norms for Accreditation
-            </TextAnimate>
+            </motion.span>
             <TextAnimate
               as="span"
               animation="blurInUp"
