@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { motion, useReducedMotion } from 'motion/react'
 import { api, type StatsSummary } from '../api/client'
 import { AlertBanner, StatusBadge } from '../components/ui/Primitives'
+import { TextAnimate } from '../components/ui/TextAnimate'
 import { usePortalSession } from '../context/portalSessionStore'
 import { formatDateTime } from '../utils/format'
 import './Home.css'
@@ -110,6 +112,7 @@ export function Home() {
   const statsRef = useRef<HTMLElement | null>(null)
 
   const { contractor, official } = usePortalSession()
+  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
     api
@@ -145,31 +148,57 @@ export function Home() {
       <section className="home-hero">
         <div className="shell home-hero-inner">
           <div className="home-hero-badge-row">
-            <span className="guna-gradient-text">
+            <TextAnimate
+              as="span"
+              animation="blurInUp"
+              by="word"
+              delay={0.1}
+              duration={0.3}
+              className="guna-gradient-text"
+            >
               Graded Unified Norms for Accreditation
-            </span>
+            </TextAnimate>
             <span className="home-hero-ministry">
               Ministry of Housing &amp; Urban Affairs
             </span>
           </div>
 
-          <h1 className="home-hero-title">
+          <TextAnimate
+            as="h1"
+            animation="blurInUp"
+            by="character"
+            delay={0.2}
+            duration={0.6}
+            className="home-hero-title"
+          >
             Transparent Tender Evaluation, Unified by GUNA
-          </h1>
+          </TextAnimate>
 
-          <p className="home-hero-lead">
-            A standardized public procurement and contractor accreditation platform that
-            combines verified historical performance with competitive bid evaluation.
-          </p>
+          <TextAnimate
+            as="p"
+            animation="blurInUp"
+            by="word"
+            delay={0.3}
+            duration={0.3}
+            className="home-hero-lead"
+          >
+            A standardized public procurement and contractor accreditation platform that combines verified historical performance with competitive bid evaluation.
+          </TextAnimate>
 
-          <div className="home-hero-actions">
+          <motion.div
+            className="home-hero-actions"
+            initial={prefersReducedMotion ? false : { opacity: 0, filter: 'blur(10px)', y: 20 }}
+            whileInView={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.3, delay: 0.5 }}
+          >
             <a href="#portals" className="btn home-btn-lg">
               Explore Portals
             </a>
             <a href="#framework" className="btn btn-secondary home-btn-lg">
               Understand GUNA Framework
             </a>
-          </div>
+          </motion.div>
         </div>
       </section>
 
