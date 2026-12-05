@@ -92,7 +92,7 @@ export type FinalTableResult = {
 }
 
 export type FinalRow = {
-  rank: number
+  rank: number | null
   companyid: string
   gstin: string
   norm_guna_score: number | string
@@ -102,6 +102,8 @@ export type FinalRow = {
   confidence: number
   risk_adj_score: number
   display_metrics?: DisplayMetrics | null
+  filtered?: boolean
+  filter_reason?: string | null
 }
 
 export type GrievanceRow = {

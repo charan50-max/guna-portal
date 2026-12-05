@@ -953,9 +953,17 @@ export function PublicPortal() {
                   </thead>
                   <tbody>
                     {finalRes.Results.map((r) => (
-                      <tr key={r.companyid} className={r.rank === 1 ? 'row-highlight' : undefined}>
+                      <tr
+                        key={r.companyid}
+                        className={r.rank === 1 ? 'row-highlight' : undefined}
+                        style={r.filtered ? { opacity: 0.7 } : undefined}
+                      >
                         <td>
-                          {r.rank === 1 ? (
+                          {r.filtered ? (
+                            <StatusBadge tone="error">
+                              {r.filter_reason ?? 'Filtered'}
+                            </StatusBadge>
+                          ) : r.rank === 1 ? (
                             <StatusBadge tone="success">#1 Highest Ranked</StatusBadge>
                           ) : (
                             <span className="mono">#{r.rank}</span>
