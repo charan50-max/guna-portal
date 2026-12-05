@@ -559,16 +559,43 @@ html[data-theme='dark'] .guna-alert--warning {
   margin-top: 1rem;
 }
 
-/* Modal Dialog */
+/* Modal Dialog & Global Backdrop Blur */
+@keyframes guna-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes guna-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .guna-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 100;
-  background: rgba(16, 26, 48, 0.55);
+  z-index: 1000;
+  background: rgba(5, 12, 25, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
+  animation: guna-backdrop-in 200ms ease-out;
+}
+
+html[data-theme='dark'] .guna-modal-backdrop {
+  background: rgba(5, 12, 25, 0.62);
 }
 
 .guna-modal {
@@ -580,6 +607,14 @@ html[data-theme='dark'] .guna-alert--warning {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
+  animation: guna-modal-in 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guna-modal-backdrop,
+  .guna-modal {
+    animation: none;
+  }
 }
 
 .guna-modal-head {

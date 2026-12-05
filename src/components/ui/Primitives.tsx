@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 export function PageHeader({
   eyebrow,
@@ -154,13 +154,53 @@ export function ModalDialog({
   children: ReactNode
   footer?: ReactNode
 }) {
+  const modalRef = useRef<HTMLDivElement | null>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+
   useEffect(() => {
     if (!open) return
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const focusableSelector =
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+    const focusTimer = window.setTimeout(() => {
+      const first = modalRef.current?.querySelector<HTMLElement>(focusableSelector)
+      first?.focus()
+    }, 10)
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key === 'Tab' && modalRef.current) {
+        const nodes = Array.from(
+          modalRef.current.querySelectorAll<HTMLElement>(focusableSelector)
+        )
+        if (nodes.length === 0) return
+        const first = nodes[0]
+        const last = nodes[nodes.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
+
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.clearTimeout(focusTimer)
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+      previousFocusRef.current?.focus()
+    }
   }, [open, onClose])
 
   if (!open) return null
@@ -168,6 +208,7 @@ export function ModalDialog({
   return (
     <div className="guna-modal-backdrop" onClick={onClose} role="presentation">
       <div
+        ref={modalRef}
         className="guna-modal"
         role="dialog"
         aria-modal="true"
