@@ -103,7 +103,6 @@ const WORKFLOW_STEPS = [
 ] as const
 
 export function Home() {
-  const [showMetrics, setShowMetrics] = useState(false)
   const [stats, setStats] = useState<StatsSummary | null>(null)
   const [fetchedAt, setFetchedAt] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -113,7 +112,6 @@ export function Home() {
   const { contractor, official } = usePortalSession()
 
   useEffect(() => {
-    if (!showMetrics || stats) return
     api
       .stats()
       .then((res) => {
@@ -121,10 +119,9 @@ export function Home() {
         setFetchedAt(new Date().toISOString())
       })
       .catch((e: Error) => setErr(e.message))
-  }, [showMetrics, stats])
+  }, [])
 
   useEffect(() => {
-    if (!showMetrics) return
     const el = statsRef.current
     if (!el) return
 
@@ -140,7 +137,7 @@ export function Home() {
 
     observer.observe(el)
     return () => observer.disconnect()
-  }, [showMetrics])
+  }, [])
 
   return (
     <div className="home-root">
@@ -176,20 +173,8 @@ export function Home() {
         </div>
       </section>
 
-      {/* B. Live Platform Metrics (on-demand) */}
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '1.25rem 1rem' }}>
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          aria-expanded={showMetrics}
-          onClick={() => setShowMetrics((v) => !v)}
-        >
-          {showMetrics ? 'Hide Live Metrics' : 'View Live Metrics'}
-        </button>
-      </div>
-
-      {showMetrics && (
-        <section ref={statsRef} className="home-section" aria-live="polite">
+      {/* B. Live Platform Metrics */}
+      <section ref={statsRef} className="home-section" aria-live="polite">
         <div className="shell">
           <div className="home-section-header">
             <div>
@@ -278,7 +263,6 @@ export function Home() {
           </div>
         </div>
       </section>
-      )}
 
       {/* C. Portal Access Cards */}
       <section id="portals" className="home-section home-section--alt">

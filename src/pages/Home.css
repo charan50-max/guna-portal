@@ -7,7 +7,17 @@
 .home-hero {
   background: transparent;
   border-bottom: 1px solid var(--border);
+  min-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   padding: clamp(3rem, 6vw, 4.5rem) 0;
+}
+
+@media (max-width: 768px) {
+  .home-hero {
+    min-height: auto;
+  }
 }
 
 .home-hero-inner {
