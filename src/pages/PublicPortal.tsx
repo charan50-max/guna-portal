@@ -758,6 +758,12 @@ export function PublicPortal() {
                           description={dm[code].desc}
                         />
                       ))}
+                      <ScoreBar
+                        code="CONF"
+                        label={dm.Confidence.label}
+                        score={dm.Confidence.rating}
+                        description={dm.Confidence.desc}
+                      />
                     </div>
                   </div>
                 )
@@ -1011,6 +1017,12 @@ export function PublicPortal() {
                 description={inspectRow.display_metrics![code].desc}
               />
             ))}
+            <ScoreBar
+              code="CONF"
+              label={inspectRow.display_metrics.Confidence.label}
+              score={inspectRow.display_metrics.Confidence.rating}
+              description={inspectRow.display_metrics.Confidence.desc}
+            />
           </div>
         )}
       </ModalDialog>

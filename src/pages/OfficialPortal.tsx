@@ -1451,6 +1451,12 @@ export function OfficialPortal() {
                 description={inspectRankRow.display_metrics![code].desc}
               />
             ))}
+            <ScoreBar
+              code="CONF"
+              label={inspectRankRow.display_metrics.Confidence.label}
+              score={inspectRankRow.display_metrics.Confidence.rating}
+              description={inspectRankRow.display_metrics.Confidence.desc}
+            />
           </div>
         )}
       </ModalDialog>
