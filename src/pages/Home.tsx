@@ -120,6 +120,7 @@ export function Home() {
       .then((res) => {
         setStats(res)
         setFetchedAt(new Date().toISOString())
+        api.prefetchCore()
       })
       .catch((e: Error) => setErr(e.message))
   }, [])

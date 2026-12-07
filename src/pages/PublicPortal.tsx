@@ -239,11 +239,15 @@ export function PublicPortal() {
     try {
       const profile = await api.contractorByGstin(clean)
       setContractor(profile)
-      try {
-        const gs = await api.gunaScore(profile.companyid)
-        setContractorScore(gs)
-      } catch {
-        setContractorScore(null)
+      if (profile.guna_score) {
+        setContractorScore(profile.guna_score)
+      } else {
+        try {
+          const gs = await api.gunaScore(profile.companyid)
+          setContractorScore(gs)
+        } catch {
+          setContractorScore(null)
+        }
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Lookup failed'

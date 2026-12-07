@@ -1,5 +1,19 @@
 const base = import.meta.env.VITE_API_BASE ?? 'https://guna-backend.onrender.com'
 
+const TTL_FAST_MS = 30_000
+const TTL_STATIC_MS = 300_000
+
+const responseCache = new Map<string, { expiresAt: number; data: unknown }>()
+const inflightRequests = new Map<string, Promise<unknown>>()
+
+function invalidateCache(prefixes: string[]) {
+  for (const key of Array.from(responseCache.keys())) {
+    if (prefixes.some((p) => key.startsWith(p))) {
+      responseCache.delete(key)
+    }
+  }
+}
+
 async function req<T>(
   path: string,
   init?: RequestInit
@@ -23,6 +37,31 @@ async function req<T>(
   }
   if (res.status === 204) return undefined as T
   return res.json() as Promise<T>
+}
+
+function cachedGet<T>(path: string, ttlMs = TTL_FAST_MS): Promise<T> {
+  const now = Date.now()
+  const hit = responseCache.get(path)
+  if (hit && hit.expiresAt > now) {
+    return Promise.resolve(hit.data as T)
+  }
+
+  const pending = inflightRequests.get(path)
+  if (pending) {
+    return pending as Promise<T>
+  }
+
+  const promise = req<T>(path)
+    .then((data) => {
+      responseCache.set(path, { expiresAt: Date.now() + ttlMs, data })
+      return data
+    })
+    .finally(() => {
+      inflightRequests.delete(path)
+    })
+
+  inflightRequests.set(path, promise)
+  return promise
 }
 
 export type StatsSummary = {
@@ -52,6 +91,7 @@ export type ContractorByGstin = {
   projectscompleted: number
   state_code: string | null
   complaints: string[]
+  guna_score?: GunaScore
 }
 
 export type DisplayMetricItem = {
@@ -127,65 +167,99 @@ export type StateRow = {
 }
 
 export const api = {
-  stats: () => req<StatsSummary>('/stats/summary'),
-  states: () => req<StateRow[]>('/states'),
-  tenders: () => req<TenderRow[]>('/tenders'),
-  officials: () => req<OfficialRow[]>('/officials'),
+  stats: () => cachedGet<StatsSummary>('/stats/summary', TTL_FAST_MS),
+  states: () => cachedGet<StateRow[]>('/states', TTL_STATIC_MS),
+  tenders: () => cachedGet<TenderRow[]>('/tenders', TTL_FAST_MS),
+  officials: () => cachedGet<OfficialRow[]>('/officials', TTL_FAST_MS),
   contractorMaster: (companyId: string) =>
-    req<ContractorMasterRow | null>(`/contractor/${encodeURIComponent(companyId)}/master`),
-  contractorByGstin: (gstin: string) =>
-    req<ContractorByGstin>(`/contractor/by-gstin/${encodeURIComponent(gstin)}`),
-  gunaScore: (companyId: string) =>
-    req<GunaScore>(`/contractor/${encodeURIComponent(companyId)}/guna_score`),
-  finalTable: (tenderId: string) =>
-    req<FinalTableResult>(
-      `/tender/${encodeURIComponent(tenderId)}/final_table`
+    cachedGet<ContractorMasterRow | null>(
+      `/contractor/${encodeURIComponent(companyId)}/master`,
+      TTL_STATIC_MS
     ),
-  createOfficial: (name: string, department: string, stateCode: string) =>
-    req<OfficialRow>(
+  contractorByGstin: (gstin: string) =>
+    cachedGet<ContractorByGstin>(
+      `/contractor/by-gstin/${encodeURIComponent(gstin)}`,
+      TTL_STATIC_MS
+    ),
+  gunaScore: (companyId: string) =>
+    cachedGet<GunaScore>(
+      `/contractor/${encodeURIComponent(companyId)}/guna_score`,
+      TTL_STATIC_MS
+    ),
+  finalTable: (tenderId: string) =>
+    cachedGet<FinalTableResult>(
+      `/tender/${encodeURIComponent(tenderId)}/final_table`,
+      TTL_FAST_MS
+    ),
+  createOfficial: async (name: string, department: string, stateCode: string) => {
+    const res = await req<OfficialRow>(
       `/official/create?name=${encodeURIComponent(name)}&department=${encodeURIComponent(department)}&state_code=${encodeURIComponent(stateCode)}`,
       { method: 'POST' }
-    ),
-  createTender: (officialId: number, description: string) =>
-    req<TenderRow | { error: string }>(
+    )
+    invalidateCache(['/officials', '/stats/summary'])
+    return res
+  },
+  createTender: async (officialId: number, description: string) => {
+    const res = await req<TenderRow | { error: string }>(
       `/tender/create/${officialId}?description=${encodeURIComponent(description)}`,
       { method: 'POST' }
-    ),
+    )
+    invalidateCache(['/tenders', '/stats/summary'])
+    return res
+  },
   bidders: (tenderId: string) =>
-    req<{ companyid: string; bid_value: number }[]>(
-      `/tender/${encodeURIComponent(tenderId)}/bidders`
+    cachedGet<{ companyid: string; bid_value: number }[]>(
+      `/tender/${encodeURIComponent(tenderId)}/bidders`,
+      TTL_FAST_MS
     ),
-  submitBid: (tenderId: string, companyId: string, bidValue: number) =>
-    req<{ message?: string; error?: string }>(
+  submitBid: async (tenderId: string, companyId: string, bidValue: number) => {
+    const res = await req<{ message?: string; error?: string }>(
       `/tender/${encodeURIComponent(tenderId)}/bid/${encodeURIComponent(companyId)}?bid_value=${bidValue}`,
       { method: 'POST' }
-    ),
+    )
+    invalidateCache([
+      '/stats/summary',
+      `/tender/${encodeURIComponent(tenderId)}/`,
+      `/contractor/${encodeURIComponent(companyId)}/bids`,
+    ])
+    return res
+  },
   myBids: (companyId: string) =>
-    req<
+    cachedGet<
       {
         tender_id: string
         bid_value: number
         description: string | null
         state_code: string | null
       }[]
-    >(`/contractor/${encodeURIComponent(companyId)}/bids`),
-  grievances: () => req<GrievanceRow[]>('/grievances'),
-  createGrievance: (body: {
+    >(`/contractor/${encodeURIComponent(companyId)}/bids`, TTL_FAST_MS),
+  grievances: () => cachedGet<GrievanceRow[]>('/grievances', TTL_FAST_MS),
+  createGrievance: async (body: {
     company_id: string
     tender_id: string
     issue_text: string
-  }) =>
-    req<{ id: number }>('/grievances', {
+  }) => {
+    const res = await req<{ id: number }>('/grievances', {
       method: 'POST',
       body: JSON.stringify(body),
-    }),
-  resolveGrievance: (id: number) =>
-    req<{ id: number; status: string }>(`/grievances/${id}/resolve`, {
+    })
+    invalidateCache(['/grievances'])
+    return res
+  },
+  resolveGrievance: async (id: number) => {
+    const res = await req<{ id: number; status: string }>(`/grievances/${id}/resolve`, {
       method: 'PATCH',
-    }),
+    })
+    invalidateCache(['/grievances'])
+    return res
+  },
   officialLogin: (password: string) =>
     req<{ ok: boolean }>('/api/auth/official', {
       method: 'POST',
       body: JSON.stringify({ password }),
     }),
+  prefetchCore: () => {
+    void cachedGet<TenderRow[]>('/tenders', TTL_FAST_MS).catch(() => undefined)
+    void cachedGet<OfficialRow[]>('/officials', TTL_FAST_MS).catch(() => undefined)
+  },
 }
