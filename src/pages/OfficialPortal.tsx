@@ -1347,10 +1347,12 @@ export function OfficialPortal() {
                         className={r.rank === 1 ? 'row-highlight' : undefined}
                         style={r.filtered ? { opacity: 0.7 } : undefined}
                       >
-                        <td>
+                        <td style={{ maxWidth: '140px' }}>
                           {r.filtered ? (
                             <StatusBadge tone="error">
-                              {r.filter_reason ?? 'Filtered'}
+                              <span style={{ whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.25 }}>
+                                {r.filter_reason ?? 'Filtered'}
+                              </span>
                             </StatusBadge>
                           ) : r.rank === 1 ? (
                             <StatusBadge tone="success">#1 Recommended</StatusBadge>
