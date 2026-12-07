@@ -803,9 +803,9 @@ export function OfficialPortal() {
                 description="Register an official using the form to begin issuing tenders."
               />
             ) : (
-              <div className="data-table-wrap">
+              <div className="data-table-wrap" style={{ maxHeight: '340px', overflowY: 'auto' }}>
                 <table className="data-table">
-                  <thead>
+                  <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
                     <tr>
                       <th>ID</th>
                       <th>Name</th>
@@ -1324,9 +1324,9 @@ export function OfficialPortal() {
                 </div>
               </AlertBanner>
 
-              <div className="data-table-wrap">
+              <div className="data-table-wrap" style={{ maxHeight: '340px', overflowY: 'auto' }}>
                 <table className="data-table">
-                  <thead>
+                  <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
                     <tr>
                       <th>Rank</th>
                       <th>Company ID</th>

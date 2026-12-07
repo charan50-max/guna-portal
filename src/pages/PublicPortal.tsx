@@ -39,7 +39,7 @@ type Tab = 'tenders' | 'search' | 'results'
 type SortKey = 'newest' | 'oldest' | 'id_asc' | 'state_asc'
 type DateFilter = 'all' | '30d' | 'year'
 
-const PAGE_SIZE = 8
+const PAGE_SIZE = 5
 
 function fallbackDisplayMetrics(s: {
   FIN: number
