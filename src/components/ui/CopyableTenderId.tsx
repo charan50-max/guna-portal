@@ -26,11 +26,13 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function CopyableTenderId({
-  tenderId,
+export function CopyableId({
+  value,
+  label = 'ID',
   variant = 'tag',
 }: {
-  tenderId: string
+  value: string
+  label?: string
   variant?: 'tag' | 'plain'
 }) {
   const { showToast } = useToast()
@@ -38,13 +40,13 @@ export function CopyableTenderId({
 
   async function handleCopy(e: MouseEvent<HTMLButtonElement>) {
     e.stopPropagation()
-    const ok = await copyText(tenderId)
+    const ok = await copyText(value)
     if (ok) {
       setCopied(true)
-      showToast('Tender ID copied!', 'success')
+      showToast(`${label} copied!`, 'success')
       window.setTimeout(() => setCopied(false), 1800)
     } else {
-      showToast('Unable to copy Tender ID.', 'error')
+      showToast(`Unable to copy ${label}.`, 'error')
     }
   }
 
@@ -53,10 +55,10 @@ export function CopyableTenderId({
       type="button"
       onClick={(e) => void handleCopy(e)}
       className={`guna-copy-id ${variant === 'tag' ? 'guna-mono-tag' : 'mono'} ${copied ? 'is-copied' : ''}`}
-      aria-label={`Copy Tender ID ${tenderId}`}
-      title="Click to copy Tender ID"
+      aria-label={`Copy ${label} ${value}`}
+      title={`Click to copy ${label}`}
     >
-      <span>{tenderId}</span>
+      <span>{value}</span>
       <span className="guna-copy-icon" aria-hidden="true">
         {copied ? (
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -71,4 +73,14 @@ export function CopyableTenderId({
       </span>
     </button>
   )
+}
+
+export function CopyableTenderId({
+  tenderId,
+  variant = 'tag',
+}: {
+  tenderId: string
+  variant?: 'tag' | 'plain'
+}) {
+  return <CopyableId value={tenderId} label="Tender ID" variant={variant} />
 }

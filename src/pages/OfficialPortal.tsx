@@ -21,7 +21,7 @@ import {
   StatusBadge,
 } from '../components/ui/Primitives'
 import { ButtonLoader, CardSkeleton, TableSkeleton } from '../components/ui/Loading'
-import { CopyableTenderId } from '../components/ui/CopyableTenderId'
+import { CopyableId, CopyableTenderId } from '../components/ui/CopyableTenderId'
 import { usePortalSession } from '../context/portalSessionStore'
 import { downloadCsv } from '../utils/exportCsv'
 import {
@@ -1141,7 +1141,7 @@ export function OfficialPortal() {
                 </div>
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">GSTIN</span>
-                  <span className="guna-kv-val mono">{inspectBidderMaster.gstin}</span>
+                  <CopyableId value={inspectBidderMaster.gstin} label="GSTIN" variant="plain" />
                 </div>
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">Completed Projects</span>
@@ -1361,7 +1361,9 @@ export function OfficialPortal() {
                           )}
                         </td>
                         <td className="mono">{r.companyid}</td>
-                        <td className="mono">{r.gstin}</td>
+                        <td>
+                          <CopyableId value={r.gstin} label="GSTIN" variant="plain" />
+                        </td>
                         <td className="tabular">{r.norm_guna_score}</td>
                         <td className="tabular">{formatCrore(r.bid)}</td>
                         <td className="tabular">{r.quality_pct}%</td>

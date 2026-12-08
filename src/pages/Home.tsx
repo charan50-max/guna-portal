@@ -318,10 +318,7 @@ export function Home() {
             <Link to="/public" className="home-portal-card">
               <div className="home-portal-head">
                 <span className="home-portal-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="m21 21-4.3-4.3" />
-                  </svg>
+                  <img src="/icons/public.png" alt="" width={24} height={24} />
                 </span>
                 <StatusBadge tone="success">Open Access</StatusBadge>
               </div>
@@ -336,10 +333,7 @@ export function Home() {
             <Link to="/contractor" className="home-portal-card">
               <div className="home-portal-head">
                 <span className="home-portal-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <rect x="2" y="7" width="20" height="14" rx="2" />
-                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-                  </svg>
+                  <img src="/icons/contractor.png" alt="" width={24} height={24} />
                 </span>
                 <StatusBadge tone={contractor ? 'success' : 'neutral'}>
                   {contractor ? `Signed in: ${contractor.companyId}` : 'GSTIN Verification'}
@@ -358,9 +352,7 @@ export function Home() {
             <Link to="/official" className="home-portal-card">
               <div className="home-portal-head">
                 <span className="home-portal-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  </svg>
+                  <img src="/icons/government.png" alt="" width={24} height={24} />
                 </span>
                 <StatusBadge tone={official ? 'success' : 'warning'}>
                   {official ? 'Session Active' : 'Restricted Access'}

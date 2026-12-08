@@ -21,7 +21,7 @@ import {
   StatusBadge,
 } from '../components/ui/Primitives'
 import { ButtonLoader, CardSkeleton, TableSkeleton } from '../components/ui/Loading'
-import { CopyableTenderId } from '../components/ui/CopyableTenderId'
+import { CopyableId, CopyableTenderId } from '../components/ui/CopyableTenderId'
 import { downloadCsv } from '../utils/exportCsv'
 import {
   formatCrore,
@@ -719,7 +719,7 @@ export function PublicPortal() {
                 </div>
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">Registered GSTIN</span>
-                  <span className="guna-kv-val mono">{contractor.gstin}</span>
+                  <CopyableId value={contractor.gstin} label="GSTIN" variant="plain" />
                 </div>
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">Registration State</span>
@@ -976,7 +976,9 @@ export function PublicPortal() {
                           )}
                         </td>
                         <td className="mono">{r.companyid}</td>
-                        <td className="mono">{r.gstin}</td>
+                        <td>
+                          <CopyableId value={r.gstin} label="GSTIN" variant="plain" />
+                        </td>
                         <td className="tabular">{r.norm_guna_score}</td>
                         <td className="tabular">{formatCrore(r.bid)}</td>
                         <td className="tabular">{r.quality_pct}%</td>

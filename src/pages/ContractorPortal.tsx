@@ -19,7 +19,7 @@ import {
   StatusBadge,
 } from '../components/ui/Primitives'
 import { ButtonLoader, CardSkeleton, TableSkeleton } from '../components/ui/Loading'
-import { CopyableTenderId } from '../components/ui/CopyableTenderId'
+import { CopyableId, CopyableTenderId } from '../components/ui/CopyableTenderId'
 import { usePortalSession } from '../context/portalSessionStore'
 import { downloadCsv } from '../utils/exportCsv'
 import {
@@ -900,7 +900,7 @@ export function ContractorPortal() {
                 </div>
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">Verified GSTIN</span>
-                  <span className="guna-kv-val mono">{contractor.gstin}</span>
+                  <CopyableId value={contractor.gstin} label="GSTIN" variant="plain" />
                 </div>
                 <div className="guna-kv-item">
                   <span className="guna-kv-label">Jurisdiction</span>
